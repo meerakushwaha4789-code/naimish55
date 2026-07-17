@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteSize - Smart Recipe Scaler 🪿</title>
+    <style>
+        body {
+            background-color: #0f172a; /* Deep slate background */
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .app-card {
+            background-color: #1e293b;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 380px;
+            border: 2px solid #334155;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #38bdf8;
+            font-size: 26px;
+            text-align: center;
+        }
+
+        .control-group {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .scale-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .serving-btn {
+            background-color: #38bdf8;
+            border: none;
+            color: #0f172a;
+            font-size: 20px;
+            font-weight: bold;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .serving-btn:active {
+            transform: scale(0.9);
+        }
+
+        #servingVal {
+            font-size: 24px;
+            font-weight: bold;
+            color: #f8fafc;
+        }
+
+        .ingredient-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ingredient-item {
+            background-color: #334155;
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.2s;
+        }
+
+        /* Done styling for item cross-offs */
+        .ingredient-item.checked {
+            background-color: #1e293b;
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #38bdf8;
+            cursor: pointer;
+        }
+
+        .amount {
+            font-weight: bold;
+            color: #38bdf8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <h2>🍳 BiteSize Scaler</h2>
+    <p style="text-align: center; color: #94a3b8; margin-top: -10px; font-size: 14px;">Tap to cross off ingredients!</p>
+    
+    <div class="control-group">
+        <label>ADJUST SERVINGS</label>
+        <div class="scale-controls">
+            <button class="serving-btn" onclick="changeServings(-1)">−</button>
+            <div><span id="servingVal">4</span> Servings</div>
+            <button class="serving-btn" onclick="changeServings(1)">+</button>
+        </div>
+    </div>
+
+    <!-- The interactive recipe database list -->
+    <ul class="ingredient-list" id="ingList">
+        <!-- Built dynamically by JavaScript -->
+    </ul>
+</div>
+
+<script>
+// Base Recipe Database (Default values calibrated for 4 servings)
+const baseRecipe = [
+    { name: "Eggs", amountPerServing: 0.5, unit: "pcs" },
+    { name: "Flour", amountPerServing: 0.25, unit: "cups" },
+    { name: "Milk", amountPerServing: 0.125, unit: "cups" },
+    { name: "Sugar", amountPerServing: 0.75, unit: "tbsp" },
+    { name: "Butter", amountPerServing: 0.5, unit: "tbsp" }
+];
+
+let currentServings = 4;
+
+function renderIngredients() {
+    const listElement = document.getElementById('ingList');
+    listElement.innerHTML = ''; // Clear old items
+
+    baseRecipe.forEach((item, index) => {
+        // Calculate the scaled amount based on current servings
+        const scaledAmount = item.amountPerServing * currentServings;
+        
+        // Format decimal values so they look clean (e.g., 1.50 instead of 1.50000003)
+        const cleanAmount = Number(scaledAmount.toFixed(2));
+
+        const li = document.createElement('li');
+        li.className = 'ingredient-item';
+        li.id = `item-${index}`;
+        li.innerHTML = `
+            <input type="checkbox" onchange="toggleItem(${index})">
+            <span><span class="amount">${cleanAmount}</span> ${item.unit} of ${item.name}</span>
+        `;
+        listElement.appendChild(li);
+    });
+}
+
+function changeServings(change) {
+    // Keep servings between 1 and 24 to avoid crazy numbers
+    if (currentServings + change < 1 || currentServings + change > 24) return;
+    currentServings += change;
+    document.getElementById('servingVal').textContent = currentServings;
+    renderIngredients();
+}
+
+function toggleItem(index) {
+    const itemElement = document.getElementById(`item-${index}`);
+    itemElement.classList.toggle('checked');
+}
+
+// First build on startup
+renderIngredients();
+</script>
+</body>
+</html>
